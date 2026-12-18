@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SOLIDARIS, plateforme de solidarité et de financement participatif.">
+<title>SOLIDARIS – La solidarité n'a pas de frontières</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#183047;line-height:1.6}
+header{background:#102c49;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.brand{font-size:23px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin-left:15px;font-weight:bold}
+.hero{background:linear-gradient(120deg,#102c49,#174e68);color:white;padding:65px 6%}
+.hero h1{font-size:38px;line-height:1.2;max-width:650px}
+.hero p{font-size:19px;max-width:650px}
+.container{max-width:950px;margin:35px auto;padding:0 16px}
+.card{background:white;padding:25px;border-radius:18px;margin-bottom:22px;box-shadow:0 5px 20px #102c4912}
+h2{color:#183047}
+label{display:block;font-weight:bold;margin:15px 0 6px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #ccd4da;border-radius:10px;font-size:16px;background:white}
+textarea{min-height:120px}
+button{border:0;border-radius:10px;padding:14px 20px;font-size:16px;font-weight:bold;cursor:pointer;background:#f3b544;color:#183047}
+button:hover{opacity:.9}
+.campaign{border:1px solid #e1e6eb;border-radius:12px;padding:18px;margin-top:15px}
+.campaign img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+.tag{color:#168578;font-weight:bold}
+.notice{background:#fff4d8;padding:15px;border-left:5px solid #f3b544;border-radius:8px;font-size:14px}
+footer{text-align:center;background:#102c49;color:white;padding:25px;margin-top:40px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">♥ SOLIDARIS</div>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#campagnes">Campagnes</a>
+<a href="#creer">Créer une cagnotte</a>
+</nav>
+</header>
+<section class="hero" id="accueil">
+<p class="tag">ENSEMBLE, NOUS POUVONS AGIR</p>
+<h1>La solidarité n'a pas de frontières.</h1>
+<p>Une plateforme pour partager les projets qui comptent et mobiliser une communauté autour des personnes qui ont besoin de soutien.</p>
+<a href="#creer"><button>Lancer une cagnotte</button></a>
+</section>
+<main class="container">
+<section class="card">
+<p class="tag">NOTRE MISSION</p>
+<h2>Faire grandir l'entraide</h2>
+<p>Rapprocher les personnes qui souhaitent aider de celles qui ont besoin d'un soutien.</p>
+</section>
+<section id="creer" class="card">
+<h2>Proposer une cagnotte</h2>
+<p>Présentez votre projet à la communauté SOLIDARIS.</p>
+<form id="campaignForm">
+<label for="title">Titre de la campagne</label>
+<input id="title" required maxlength="100" placeholder="Ex. Aider une famille">
+<label for="category">Catégorie</label>
+<select id="category" required>
+<option>Solidarité</option><option>Santé</option><option>Éducation</option><option>Environnement</option><option>Entrepreneuriat</option><option>Urgence</option><option>Autre</option>
+</select>
+<label for="beneficiary">Nom du bénéficiaire</label>
+<input id="beneficiary" required placeholder="Nom de la personne ou organisation">
+<label for="goal">Objectif financier (USD)</label>
+<input id="goal" type="number" min="1" required placeholder="500">
+<label for="description">Description du projet</label>
+<textarea id="description" required maxlength="2000" placeholder="Expliquez votre projet et pourquoi vous avez besoin de soutien..."></textarea>
+<label for="photo">Lien d'une image (facultatif)</label>
+<input id="photo" type="url" placeholder="https://exemple.com/image.jpg">
+<button type="submit" style="width:100%;margin-top:20px">Prévisualiser ma campagne</button>
+</form>
+<div id="preview" class="campaign hidden"></div>
+</section>
+<section id="campagnes" class="card">
+<h2>Campagnes de solidarité</h2>
+<p>Découvrez les campagnes créées sur cet appareil.</p>
+<div id="campaignList"></div>
+</section>
+<div class="notice"><strong>Information importante :</strong> cette première version enregistre les campagnes dans le navigateur utilisé. Elle ne collecte pas d'argent et ne réalise pas encore de paiements en ligne.</div>
+</main>
+<footer>
+<strong>♥ SOLIDARIS</strong>
+<p>La solidarité n'a pas de frontières.</p>
+<small>© 2026 SOLIDARIS – Tous droits réservés.</small>
+</footer>
+<script>
+const form=document.getElementById("campaignForm");
+const preview=document.getElementById("preview");
+const list=document.getElementById("campaignList");
+function getCampaigns(){try{return JSON.parse(localStorage.getItem("solidarisCampaigns")||"[]")}catch(e){return []}}
+function showCampaigns(){
+list.innerHTML="";
+const campaigns=getCampaigns();
+if(!campaigns.length){list.innerHTML="<p>Aucune campagne publiée pour le moment.</p>";return;}
+campaigns.forEach(c=>{
+const article=document.createElement("article");article.className="campaign";
+const title=document.createElement("h3");title.textContent=c.title;
+const category=document.createElement("p");category.textContent=c.category+" • Bénéficiaire : "+c.beneficiary;
+const goal=document.createElement("p");goal.textContent="Objectif : "+c.goal+" USD";
+const description=document.createElement("p");description.textContent=c.description;
+article.append(title,category,goal,description);
+if(c.photo){const img=document.createElement("img");img.src=c.photo;img.alt="Image de la campagne";img.onerror=()=>img.remove();article.prepend(img);}
+list.appendChild(article);
+});
+}
+form.addEventListener("submit",function(e){
+e.preventDefault();
+const campaign={
+title:document.getElementById("title").value.trim(),
+category:document.getElementById("category").value,
+beneficiary:document.getElementById("beneficiary").value.trim(),
+goal:Number(document.getElementById("goal").value),
+description:document.getElementById("description").value.trim(),
+photo:document.getElementById("photo").value.trim()
+};
+if(!campaign.title||!campaign.beneficiary||campaign.goal<=0||!campaign.description){alert("Veuillez compléter correctement le formulaire.");return;}
+preview.innerHTML="";
+const heading=document.createElement("h3");heading.textContent=campaign.title;
+const details=document.createElement("p");details.textContent=campaign.category+" • "+campaign.goal+" USD";
+const beneficiary=document.createElement("p");beneficiary.textContent="Bénéficiaire : "+campaign.beneficiary;
+const description=document.createElement("p");description.textContent=campaign.description;
+const publish=document.createElement("button");publish.textContent="Publier la campagne";
+publish.addEventListener("click",function(){
+try{
+const campaigns=getCampaigns();campaigns.unshift(campaign);
+localStorage.setItem("solidarisCampaigns",JSON.stringify(campaigns));
+preview.classList.add("hidden");form.reset();showCampaigns();
+alert("Campagne enregistrée sur cet appareil !");
+document.getElementById("campagnes").scrollIntoView();
+}catch(error){alert("Impossible d'enregistrer. Vérifiez l'espace disponible du navigateur.");}
+});
+preview.append(heading,details,beneficiary,description,publish);
+preview.classList.remove("hidden");preview.scrollIntoView({behavior:"smooth"});
+});
+showCampaigns();
+</script>
+</body>
+</html>
